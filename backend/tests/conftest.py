@@ -1,7 +1,8 @@
-﻿import io
+import io
 import stat
 import zipfile
 
+import bcrypt
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -11,6 +12,24 @@ from sqlalchemy.pool import StaticPool
 from app.db.models import Base
 from app.db.session import get_db
 from app.main import app
+
+
+@pytest.fixture(autouse=True)
+def fast_bcrypt(monkeypatch):
+    """Use bcrypt cost factor 4 (minimum) in every test.
+
+    Default cost factor 12 takes ~1-2 s per hash; cost 4 takes ~1 ms.
+    Production code is unchanged — this only affects the test process.
+    """
+    original_gensalt = bcrypt.gensalt
+
+    def _fast_gensalt(rounds: int = 12, prefix: bytes = b"2b") -> bytes:  # noqa: ARG001
+        return original_gensalt(rounds=4, prefix=prefix)
+
+    # Patch both the top-level bcrypt module and the name bound inside auth.py
+    monkeypatch.setattr(bcrypt, "gensalt", _fast_gensalt)
+    import app.core.auth as _auth_module  # noqa: PLC0415
+    monkeypatch.setattr(_auth_module.bcrypt, "gensalt", _fast_gensalt)
 
 
 @pytest.fixture
