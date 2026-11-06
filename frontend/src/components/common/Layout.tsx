@@ -5,7 +5,7 @@ import { useAuth } from "../../context/useAuth";
 import BackendStatus from "./BackendStatus";
 
 function pageLabel(pathname: string): string {
-  if (pathname === "/") return "Overview";
+  if (pathname === "/" || pathname === "/overview") return "Overview";
   if (pathname === "/history") return "Scan history";
   if (pathname === "/new") return "New scan";
   if (pathname.startsWith("/scans/")) return "Scan details";
@@ -23,7 +23,7 @@ export default function Layout() {
     <div className="app">
       <div className="layout">
         <aside className={`sidebar${menuOpen ? " open" : ""}`}>
-          <Link to="/" className="brand">
+          <Link to="/overview" className="brand">
             <div className="brand-mark">
               <svg
                 viewBox="0 0 24 24"
@@ -49,7 +49,7 @@ export default function Layout() {
           <div>
             <div className="nav-label">WORKSPACE</div>
             <nav className="nav" aria-label="Main">
-              <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : undefined)}>
+              <NavLink to="/overview" end className={({ isActive }) => (isActive ? "active" : undefined)}>
                 <LayoutDashboard aria-hidden="true" />
                 Overview
               </NavLink>

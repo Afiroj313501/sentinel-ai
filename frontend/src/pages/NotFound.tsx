@@ -5,7 +5,7 @@ export default function NotFound() {
     <article className="card">
       <p className="empty">
         Page not found.{" "}
-        <Link to="/" className="text-btn">
+        <Link to="/overview" className="text-btn">
           Back to overview →
         </Link>
       </p>

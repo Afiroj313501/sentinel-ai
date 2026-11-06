@@ -31,7 +31,7 @@ export default function Register() {
     setSubmitting(true);
     try {
       await register({ email, password });
-      navigate("/", { replace: true });
+      navigate("/overview", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to register account.");
     } finally {
