@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Lock, LogIn, Mail } from "lucide-react";
@@ -10,6 +10,10 @@ export default function Login() {
   const location = useLocation();
   const rawFrom = (location.state as { from?: { pathname: string } })?.from?.pathname;
   const from = rawFrom && rawFrom !== "/" ? rawFrom : "/overview";
+
+  useEffect(() => {
+    document.title = "Sign In | Sentinel AI";
+  }, []);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

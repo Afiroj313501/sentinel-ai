@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Lock, Mail, UserPlus } from "lucide-react";
@@ -7,6 +7,10 @@ import { useAuth } from "../context/useAuth";
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.title = "Create Account | Sentinel AI";
+  }, []);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { History, LayoutDashboard, LogOut, Menu, Plus, Upload } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
@@ -18,6 +18,10 @@ export default function Layout() {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const menuOpen = openOn === pathname;
   const historyActive = pathname === "/history" || pathname.startsWith("/scans/");
+
+  useEffect(() => {
+    document.title = `${pageLabel(pathname)} | Sentinel AI`;
+  }, [pathname]);
 
   return (
     <div className="app">

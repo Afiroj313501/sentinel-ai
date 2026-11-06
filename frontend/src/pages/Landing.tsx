@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -204,6 +204,10 @@ export default function Landing() {
   const { user, logout } = useAuth();
   const [selectedDemo, setSelectedDemo] = useState<DemoFinding>(DEMO_FINDINGS[0]);
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
+
+  useEffect(() => {
+    document.title = "Sentinel AI — Code Security Platform";
+  }, []);
 
   const toggleFaq = (index: number) => {
     setActiveFaq(activeFaq === index ? null : index);
