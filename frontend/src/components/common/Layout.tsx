@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { History, LayoutDashboard, LogOut, Menu, Plus, Upload } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
 import BackendStatus from "./BackendStatus";
+import ThemeToggle from "./ThemeToggle";
 
 function pageLabel(pathname: string): string {
   if (pathname === "/" || pathname === "/overview") return "Overview";
@@ -103,6 +104,7 @@ export default function Layout() {
             </div>
 
             <div className="top-actions">
+              <ThemeToggle />
               <Link to="/new" className="btn btn-primary">
                 <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
                 New scan

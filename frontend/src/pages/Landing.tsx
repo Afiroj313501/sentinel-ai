@@ -19,6 +19,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { useAuth } from "../context/useAuth";
+import ThemeToggle from "../components/common/ThemeToggle";
 
 interface DemoFinding {
   id: string;
@@ -264,6 +265,7 @@ export default function Landing() {
           </nav>
 
           <div className="landing-nav-actions">
+            <ThemeToggle />
             {user ? (
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <Link to="/overview" className="btn btn-primary btn-sm">
