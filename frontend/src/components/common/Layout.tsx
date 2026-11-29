@@ -32,8 +32,8 @@ export default function Layout() {
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="white"
-                strokeWidth="1.8"
+                stroke="currentColor"
+                strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
@@ -44,25 +44,25 @@ export default function Layout() {
             </div>
             <div>
               <div className="brand-name">
-                sentinel<span style={{ color: "var(--blue)" }}>.ai</span>
+                sentinel<span style={{ color: "var(--muted)" }}>.ai</span>
               </div>
-              <div className="brand-sub">Code security platform</div>
+              <div className="brand-sub">Code security</div>
             </div>
           </Link>
 
           <div>
-            <div className="nav-label">WORKSPACE</div>
+            <div className="nav-label">Workspace</div>
             <nav className="nav" aria-label="Main">
               <NavLink to="/overview" end className={({ isActive }) => (isActive ? "active" : undefined)}>
-                <LayoutDashboard aria-hidden="true" />
+                <LayoutDashboard size={16} strokeWidth={1.5} aria-hidden="true" />
                 Overview
               </NavLink>
               <NavLink to="/history" className={historyActive ? "active" : undefined}>
-                <History aria-hidden="true" />
+                <History size={16} strokeWidth={1.5} aria-hidden="true" />
                 Scan history
               </NavLink>
               <NavLink to="/new" className={({ isActive }) => (isActive ? "active" : undefined)}>
-                <Upload aria-hidden="true" />
+                <Upload size={16} strokeWidth={1.5} aria-hidden="true" />
                 New scan
               </NavLink>
             </nav>
@@ -71,36 +71,12 @@ export default function Layout() {
           <div className="side-bottom">
             <BackendStatus />
             {user && (
-              <div
-                style={{
-                  marginTop: 10,
-                  padding: "8px 10px",
-                  background: "var(--card)",
-                  borderRadius: 6,
-                  border: "1px solid var(--line)",
-                }}
-              >
-                <div
-                  className="ellipsis small"
-                  style={{ color: "var(--fg)", fontWeight: 600, fontSize: 12 }}
-                  title={user.email}
-                >
+              <div className="user-card">
+                <div className="user-email" title={user.email}>
                   {user.email}
                 </div>
-                <button
-                  type="button"
-                  className="text-btn small"
-                  onClick={logout}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                    marginTop: 4,
-                    color: "var(--muted)",
-                    fontSize: 11,
-                  }}
-                >
-                  <LogOut size={12} aria-hidden="true" />
+                <button type="button" className="user-signout" onClick={logout}>
+                  <LogOut size={14} strokeWidth={1.5} aria-hidden="true" />
                   Sign out
                 </button>
               </div>
@@ -118,17 +94,17 @@ export default function Layout() {
                 aria-expanded={menuOpen}
                 onClick={() => setOpenOn(menuOpen ? null : pathname)}
               >
-                <Menu size={18} aria-hidden="true" />
+                <Menu size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
               <div className="crumb">
-                Workspace <span style={{ padding: "0 7px", color: "var(--line)" }}>/</span>{" "}
+                Workspace <span style={{ padding: "0 8px", color: "var(--line-strong)" }}>/</span>{" "}
                 <b>{pageLabel(pathname)}</b>
               </div>
             </div>
 
             <div className="top-actions">
               <Link to="/new" className="btn btn-primary">
-                <Plus aria-hidden="true" />
+                <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
                 New scan
               </Link>
             </div>

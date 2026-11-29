@@ -195,6 +195,39 @@ textarea:focus-visible {
   gap: 12px;
 }
 
+.user-card {
+  padding: 12px 16px;
+  background: var(--panel);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+}
+
+.user-email {
+  color: var(--text);
+  font-weight: 500;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-signout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.user-signout:hover {
+  color: var(--text);
+}
+
 .status-card {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -1008,6 +1041,73 @@ main {
 .score-item span {
   color: var(--muted);
   text-transform: capitalize;
+}
+
+.sev-breakdown {
+  padding: 0 20px 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.sev-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sev-total strong {
+  font-size: 28px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.sev-total span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sev-list {
+  display: grid;
+  gap: 12px;
+}
+
+.sev-row {
+  display: grid;
+  gap: 4px;
+}
+
+.sev-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.sev-name {
+  color: var(--text-secondary);
+  text-transform: capitalize;
+}
+
+.sev-count {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sev-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel2);
+  overflow: hidden;
+}
+
+.sev-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 300ms var(--ease);
 }
 
 .score-note,

@@ -1,14 +1,46 @@
 import { SEVERITY_ORDER } from "../../types/finding";
 import type { Severity, SeverityCounts } from "../../types/finding";
 
-const COLORS: Record<Severity, string> = { critical: "#fb7185", high: "#fb923c", medium: "#fbbf24", low: "#60a5fa", info: "#94a3b8" };
+const COLORS: Record<Severity, string> = {
+  critical: "var(--red)",
+  high: "var(--red)",
+  medium: "var(--amber)",
+  low: "var(--accent)",
+  info: "var(--muted)",
+};
+
 export default function SeverityDonut({ counts }: { counts: SeverityCounts }) {
   const total = SEVERITY_ORDER.reduce((sum, severity) => sum + counts[severity], 0);
-  const circumference = 2 * Math.PI * 65;
-  const segments = SEVERITY_ORDER.filter((s) => counts[s] > 0).reduce<{ severity: Severity; length: number; offset: number }[]>((items, severity) => {
-    const length = total ? counts[severity] / total * circumference : 0;
-    const offset = (items.at(-1)?.offset ?? 0) + (items.at(-1)?.length ?? 0);
-    return [...items, { severity, length, offset }];
-  }, []);
-  return <div className="score-body"><div className="score-ring" role="img" aria-label={`${total} findings`}><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="65" stroke="var(--line)" strokeWidth="12" fill="none" />{segments.map((segment) => <circle key={segment.severity} cx="80" cy="80" r="65" stroke={COLORS[segment.severity]} strokeWidth="12" fill="none" strokeDasharray={`${segment.length} ${circumference - segment.length}`} strokeDashoffset={-segment.offset} />)}</svg><div className="score-copy"><strong>{total}</strong><span>FINDINGS</span></div></div><div className="score-details">{SEVERITY_ORDER.map((severity) => <div key={severity} className="score-item"><i style={{ background: COLORS[severity] }} /><div><strong>{counts[severity]}</strong><span>{severity}</span></div></div>)}</div></div>;
+
+  return (
+    <div className="sev-breakdown" role="region" aria-label={`${total} findings`}>
+      <div className="sev-total">
+        <strong>{total}</strong>
+        <span>Total findings</span>
+      </div>
+      <div className="sev-list">
+        {SEVERITY_ORDER.map((severity) => {
+          const count = counts[severity];
+          const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+          return (
+            <div key={severity} className="sev-row">
+              <div className="sev-row-head">
+                <span className="sev-name">{severity}</span>
+                <span className="sev-count">{count}</span>
+              </div>
+              <div className="sev-track" aria-hidden="true">
+                <div
+                  className="sev-fill"
+                  style={{
+                    width: `${pct}%`,
+                    background: COLORS[severity],
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
