@@ -16,8 +16,7 @@ import {
   Shield,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
-  Zap,
+  Terminal,
 } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 
@@ -38,10 +37,10 @@ interface DemoFinding {
 const DEMO_FINDINGS: DemoFinding[] = [
   {
     id: "sql-injection",
-    title: "SQL Injection via Unsanitized Formatted String",
+    title: "SQL injection via unsanitized formatted string",
     scanner: "Semgrep & Bandit",
     severity: "critical",
-    confidence: "HIGH",
+    confidence: "High",
     cwe: "CWE-89",
     file: "backend/app/auth/routes.py",
     line: 42,
@@ -56,20 +55,28 @@ const DEMO_FINDINGS: DemoFinding[] = [
       { num: 43, code: "    return db.session.execute(query).first()" },
     ],
     explanation:
-      "Unsanitized user input `email` is concatenated directly into a raw SQL statement. An attacker can supply a payload like `' OR '1'='1` to bypass authentication and dump table contents.",
+      "Unsanitized user input `email` is interpolated directly into a raw SQL statement. An attacker can supply a payload such as `' OR '1'='1` to bypass authentication and read table rows.",
     diff: [
-      { type: "del", num: 42, code: "-    query = f\"SELECT * FROM users WHERE email = '{email}' AND password_hash = '{password_hash}'\"" },
+      {
+        type: "del",
+        num: 42,
+        code: "-    query = f\"SELECT * FROM users WHERE email = '{email}' AND password_hash = '{password_hash}'\"",
+      },
       { type: "del", num: 43, code: "-    return db.session.execute(query).first()" },
-      { type: "add", num: 42, code: "+    query = select(User).where(User.email == email, User.password_hash == password_hash)" },
+      {
+        type: "add",
+        num: 42,
+        code: "+    query = select(User).where(User.email == email, User.password_hash == password_hash)",
+      },
       { type: "add", num: 43, code: "+    return db.session.scalars(query).first()" },
     ],
   },
   {
     id: "insecure-deserialization",
-    title: "Arbitrary Code Execution via Pickle Deserialization",
+    title: "Arbitrary code execution via pickle deserialization",
     scanner: "Bandit (B301)",
     severity: "high",
-    confidence: "HIGH",
+    confidence: "High",
     cwe: "CWE-502",
     file: "backend/app/tasks/worker.py",
     line: 19,
@@ -80,7 +87,7 @@ const DEMO_FINDINGS: DemoFinding[] = [
       { num: 20, code: "    execute_task(task_data)" },
     ],
     explanation:
-      "Python `pickle` deserialization can execute arbitrary bytecode during object reconstruction. Tampered messages in the message queue will result in full remote code execution (RCE).",
+      "Python `pickle` deserialization can execute arbitrary bytecode during object reconstruction. Tampered messages in the task queue lead to remote code execution.",
     diff: [
       { type: "del", num: 19, code: "-    task_data = pickle.loads(raw_payload)" },
       { type: "add", num: 19, code: "+    task_data = json.loads(raw_payload.decode('utf-8'))" },
@@ -89,10 +96,10 @@ const DEMO_FINDINGS: DemoFinding[] = [
   },
   {
     id: "dependency-vulnerability",
-    title: "Template Sandboxing Bypass in Dependency",
+    title: "Template sandboxing bypass in dependency",
     scanner: "pip-audit & npm audit",
     severity: "high",
-    confidence: "CONFIRMED",
+    confidence: "Confirmed",
     cwe: "CWE-79",
     file: "requirements.txt",
     line: 8,
@@ -103,7 +110,7 @@ const DEMO_FINDINGS: DemoFinding[] = [
       { num: 9, code: "sqlalchemy==2.0.35" },
     ],
     explanation:
-      "Jinja2 prior to version 2.11.3 contains an issue where specially crafted templates bypass the sandbox environment, allowing cross-site scripting or unauthorized method execution.",
+      "Jinja2 prior to 2.11.3 contains a sandbox bypass vulnerability that allows crafted templates to trigger cross-site scripting or unauthorized method calls.",
     diff: [
       { type: "del", num: 8, code: "-jinja2==2.11.2" },
       { type: "add", num: 8, code: "+jinja2>=2.11.3, <3.0.0" },
@@ -115,64 +122,64 @@ const SCANNER_ENGINES = [
   {
     name: "Bandit",
     category: "Python SAST",
-    badge: "AST Analyzer",
+    badge: "AST analyzer",
     description:
-      "Deep AST-level static security scanner designed specifically to uncover security flaws in Python code, including hardcoded secrets, unsafe crypto, eval injections, and insecure deserialization.",
-    tags: ["OWASP Top 10", "CWE Taxonomy", "Confidence Rating"],
+      "AST-level static security scanner for Python code, detecting hardcoded secrets, unsafe cryptography, eval calls, and insecure deserialization.",
+    tags: ["OWASP Top 10", "CWE taxonomy", "Confidence rating"],
   },
   {
     name: "Semgrep",
-    category: "Polyglot Rule Engine",
-    badge: "Pattern Matching",
+    category: "Polyglot rules",
+    badge: "Pattern engine",
     description:
-      "Blazing-fast lightweight static analysis engine that searches for complex multi-token patterns and semantic security bugs across Python, JavaScript, and TypeScript codebases.",
-    tags: ["Semantic Rules", "Zero False Positives", "Multi-Language"],
+      "Static analysis engine that matches multi-token semantic patterns across Python, JavaScript, and TypeScript codebases.",
+    tags: ["Semantic rules", "Multi-language", "Rule IDs"],
   },
   {
     name: "pip-audit",
-    category: "Python Dependencies",
-    badge: "PyPA Advisory DB",
+    category: "Python packages",
+    badge: "PyPA advisory",
     description:
-      "Scans Python package dependencies and lockfiles against the official Python Packaging Advisory Database to prevent known CVEs and vulnerable supply-chain dependencies.",
-    tags: ["Known CVEs", "Lockfile Auditing", "Advisory Sync"],
+      "Audits Python dependencies and lockfiles against the Python Packaging Advisory Database to surface known CVEs.",
+    tags: ["Known CVEs", "Lockfile audit", "Advisory sync"],
   },
   {
     name: "npm audit",
-    category: "Node.js Ecosystem",
-    badge: "NPM Advisory API",
+    category: "Node.js ecosystem",
+    badge: "NPM advisory",
     description:
-      "Audits package.json and package-lock.json dependencies to flag security vulnerabilities and vulnerable transitives before deployment into production environments.",
-    tags: ["Transitive Deps", "Advisory Lookup", "Ecosystem Security"],
+      "Inspects package.json and lockfiles to identify vulnerable direct and transitive dependencies before deployment.",
+    tags: ["Transitive deps", "Advisory lookup", "Manifest scan"],
   },
 ];
 
 const WORKFLOW_STEPS = [
   {
     step: "01",
-    title: "Ingest Repository",
+    title: "Ingest repository",
     description:
-      "Upload a codebase ZIP archive or submit any public GitHub repository or branch URL. The backend validates and unpacks files safely without executing untrusted code.",
+      "Upload a codebase ZIP archive or submit a public GitHub URL. Files are unpacked in an isolated scratch directory without executing untrusted code.",
     icon: FolderArchive,
   },
   {
     step: "02",
-    title: "Multi-Engine Analysis",
+    title: "Multi-engine analysis",
     description:
-      "Bandit, Semgrep, pip-audit, and npm audit run concurrently with subprocess timeouts, resource caps, and file count limits. Findings are unified and deduplicated.",
+      "Bandit, Semgrep, pip-audit, and npm audit run concurrently with subprocess timeouts, resource caps, and file count limits.",
     icon: Cpu,
   },
   {
     step: "03",
-    title: "AI Explanations & Patches",
+    title: "Explanations and patches",
     description:
-      "Inspect highlighted source snippets with normalized severity ratings. Generate validated AI explanations and git-ready diffs under human-in-the-loop oversight.",
-    icon: Sparkles,
+      "Inspect flagged source snippets with normalized severity ratings. Generate root-cause explanations and git-ready diffs for human review.",
+    icon: FileCode2,
   },
   {
     step: "04",
-    title: "Audit-Ready Export",
+    title: "Audit-ready export",
     description:
-      "Export standardized JSON reports for CI/CD pipelines or clean Markdown summaries for team audits, client deliveries, and compliance reviews.",
+      "Export standardized JSON reports for CI pipelines or Markdown summaries for security audits and team reviews.",
     icon: Download,
   },
 ];
@@ -180,25 +187,44 @@ const WORKFLOW_STEPS = [
 const FAQ_ITEMS = [
   {
     q: "Does Sentinel AI execute untrusted code from uploaded repositories?",
-    a: "No. Sentinel AI never executes untrusted code. Repositories are extracted into an isolated scratch directory and analyzed solely via static AST parsers and dependency lockfile inspectors. Strict limits on file sizes, file counts, and subprocess timeouts are enforced.",
+    a: "No. Sentinel AI never executes untrusted code. Repositories are extracted into an isolated scratch directory and analyzed via static AST parsers and dependency manifest readers with strict file size, file count, and subprocess timeout limits.",
   },
   {
-    q: "How does Sentinel AI generate and validate AI fix suggestions?",
-    a: "AI explanations and patch suggestions are generated separately from scanner evidence using structured prompts that include only the relevant finding and snippet context. Suggestions are clearly labeled as AI-generated and are never applied automatically, leaving developers in full control.",
+    q: "How are AI fix suggestions generated and validated?",
+    a: "Explanations and patch suggestions are generated separately from scanner evidence using structured prompts scoped to the finding and surrounding snippet. Suggestions are labeled as AI-generated and are never applied automatically.",
   },
   {
     q: "Can I scan both ZIP archives and public GitHub repositories?",
-    a: "Yes. You can drag and drop any .zip repository archive (up to configured limits) or input any public GitHub repository URL (including custom branches and subpaths). Sentinel AI fetches the archive safely and executes the scan pipeline.",
+    a: "Yes. You can upload a .zip repository archive or submit a public GitHub repository URL, including specific branches and subpaths.",
   },
   {
     q: "What vulnerability classification standards are supported?",
-    a: "Findings are normalized with severity levels (Critical, High, Medium, Low), confidence scores, scanner-specific rule IDs, and Common Weakness Enumeration (CWE) classifications such as CWE-89 (SQL Injection) and CWE-79 (XSS).",
+    a: "Findings are normalized with severity levels (Critical, High, Medium, Low), confidence ratings, scanner rule IDs, and Common Weakness Enumeration (CWE) identifiers such as CWE-89 and CWE-79.",
   },
   {
     q: "Can I export scan findings for compliance or CI pipelines?",
-    a: "Yes. Every completed scan provides one-click export to machine-readable JSON or executive Markdown reports, with an optional toggle to include or exclude AI-generated remediation notes.",
+    a: "Yes. Completed scans can be exported as machine-readable JSON or Markdown reports, with an option to include or exclude AI-generated remediation notes.",
   },
 ];
+
+function BrandLogoMark() {
+  return (
+    <div className="brand-mark">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 2.8 20 6v5.8c0 4.7-3.4 7.7-8 9.5-4.6-1.8-8-4.8-8-9.5V6l8-3.2Z" />
+        <path d="m8.3 12 2.4 2.4 5-5.2" />
+      </svg>
+    </div>
+  );
+}
 
 export default function Landing() {
   const { user, logout } = useAuth();
@@ -206,7 +232,7 @@ export default function Landing() {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
 
   useEffect(() => {
-    document.title = "Sentinel AI — Code Security Platform";
+    document.title = "Sentinel AI — Code security platform";
   }, []);
 
   const toggleFaq = (index: number) => {
@@ -219,43 +245,30 @@ export default function Landing() {
       <header className="landing-nav-bar">
         <div className="landing-container landing-nav-content">
           <Link to="/" className="brand">
-            <div className="brand-mark">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="white"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 2.8 20 6v5.8c0 4.7-3.4 7.7-8 9.5-4.6-1.8-8-4.8-8-9.5V6l8-3.2Z" />
-                <path d="m8.3 12 2.4 2.4 5-5.2" />
-              </svg>
-            </div>
+            <BrandLogoMark />
             <div>
               <div className="brand-name">
-                sentinel<span style={{ color: "var(--blue)" }}>.ai</span>
+                sentinel<span style={{ color: "var(--muted)" }}>.ai</span>
               </div>
-              <div className="brand-sub">Code security platform</div>
+              <div className="brand-sub">Code security</div>
             </div>
           </Link>
 
           <nav className="landing-nav-links" aria-label="Landing Navigation">
             <a href="#features">Features</a>
             <a href="#engines">Engines</a>
-            <a href="#workflow">How It Works</a>
-            <a href="#preview">Interactive Demo</a>
+            <a href="#workflow">How it works</a>
+            <a href="#preview">Inspector</a>
             <a href="#security">Security</a>
             <a href="#faq">FAQ</a>
           </nav>
 
           <div className="landing-nav-actions">
             {user ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <Link to="/overview" className="btn btn-primary btn-sm">
-                  <span>Open Workspace</span>
-                  <ArrowRight size={14} />
+                  <span>Open workspace</span>
+                  <ArrowRight size={16} strokeWidth={1.5} />
                 </Link>
                 <button
                   type="button"
@@ -263,17 +276,21 @@ export default function Landing() {
                   className="btn btn-ghost btn-sm"
                   title="Sign out"
                 >
-                  <LogOut size={14} />
+                  <LogOut size={16} strokeWidth={1.5} />
                 </button>
               </div>
             ) : (
               <>
-                <Link to="/login" className="btn btn-ghost btn-sm">
-                  Sign In
+                <Link
+                  to="/login"
+                  className="text-btn"
+                  style={{ color: "var(--text-secondary)", padding: "0 8px" }}
+                >
+                  Sign in
                 </Link>
                 <Link to="/register" className="btn btn-primary btn-sm">
-                  <span>Get Started</span>
-                  <ArrowRight size={14} />
+                  <span>Get started</span>
+                  <ArrowRight size={16} strokeWidth={1.5} />
                 </Link>
               </>
             )}
@@ -283,81 +300,60 @@ export default function Landing() {
 
       {/* Hero Section */}
       <section className="landing-hero-section">
-        <div className="landing-hero-glow" aria-hidden="true" />
         <div className="landing-container landing-hero-grid">
           <div className="landing-hero-text">
-            <div className="landing-pill">
-              <Sparkles size={13} style={{ color: "var(--blue)" }} />
-              <span>Multi-Engine SAST & AI-Driven Remediation</span>
-            </div>
-
             <h1 className="landing-title">
-              Intelligent Code Security Scanner with{" "}
-              <span className="landing-gradient-text">AI Patch Remediation</span>
+              Static code security with reviewable patch diffs
             </h1>
 
             <p className="landing-lead">
-              Scan repository ZIPs or public GitHub branches in seconds. Sentinel AI unifies{" "}
-              <strong>Bandit</strong>, <strong>Semgrep</strong>, <strong>pip-audit</strong>, and{" "}
-              <strong>npm audit</strong> to detect vulnerabilities, explain root causes, and generate
-              review-ready git patches.
+              Scan repository ZIPs or public GitHub branches without executing untrusted code.
+              Sentinel AI unifies Bandit, Semgrep, pip-audit, and npm audit to surface findings,
+              explain root causes, and draft git patches for human review.
             </p>
 
             <div className="landing-hero-cta">
               {user ? (
-                <Link to="/overview" className="btn btn-primary" style={{ padding: "12px 22px", fontSize: 13 }}>
-                  <span>Go to Your Workspace</span>
-                  <ArrowRight size={16} />
+                <Link to="/overview" className="btn btn-primary btn-lg">
+                  <span>Open workspace</span>
+                  <ArrowRight size={16} strokeWidth={1.5} />
                 </Link>
               ) : (
-                <>
-                  <Link to="/register" className="btn btn-primary" style={{ padding: "12px 22px", fontSize: 13 }}>
-                    <span>Start Free Security Scan</span>
-                    <ArrowRight size={16} />
-                  </Link>
-                  <Link to="/login" className="btn btn-ghost" style={{ padding: "12px 20px", fontSize: 13 }}>
-                    Sign In
-                  </Link>
-                </>
+                <Link to="/register" className="btn btn-primary btn-lg">
+                  <span>Start a security scan</span>
+                  <ArrowRight size={16} strokeWidth={1.5} />
+                </Link>
               )}
               <a
                 href="https://github.com/Afiroj313501/sentinel-ai"
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-ghost"
-                style={{ padding: "12px 18px", fontSize: 13 }}
+                className="btn btn-ghost btn-lg"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    fillRule="evenodd"
-                    clipRule="evenodd"
-                    d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-                  />
-                </svg>
-                <span>GitHub</span>
-                <ExternalLink size={12} style={{ opacity: 0.6 }} />
+                <span>View on GitHub</span>
+                <ExternalLink size={16} strokeWidth={1.5} />
               </a>
             </div>
 
             <div className="landing-trust-row">
               <div className="trust-item">
-                <CheckCircle2 size={15} style={{ color: "var(--green)" }} />
-                <span>Zero Untrusted Code Execution</span>
+                <CheckCircle2 size={16} strokeWidth={1.5} style={{ color: "var(--green)" }} />
+                <span>Zero untrusted execution</span>
               </div>
               <div className="trust-item">
-                <CheckCircle2 size={15} style={{ color: "var(--green)" }} />
-                <span>4 Analysis Engines</span>
+                <CheckCircle2 size={16} strokeWidth={1.5} style={{ color: "var(--green)" }} />
+                <span>4 static engines</span>
               </div>
               <div className="trust-item">
-                <CheckCircle2 size={15} style={{ color: "var(--green)" }} />
-                <span>Human-in-the-Loop Review</span>
+                <CheckCircle2 size={16} strokeWidth={1.5} style={{ color: "var(--green)" }} />
+                <span>Human-reviewed patches</span>
               </div>
             </div>
           </div>
 
-          {/* Hero Live Mockup Preview */}
+          {/* Hero Live Inspector */}
           <div className="landing-hero-mockup" id="preview">
-            <div className="mockup-window card">
+            <div className="mockup-window">
               <div className="mockup-header">
                 <div className="mockup-dots">
                   <span className="dot dot-red" />
@@ -365,10 +361,10 @@ export default function Landing() {
                   <span className="dot dot-green" />
                 </div>
                 <div className="mockup-title">
-                  <Shield size={13} style={{ color: "var(--blue)" }} />
-                  <span>Sentinel Security Inspector — Interactive Preview</span>
+                  <Shield size={16} strokeWidth={1.5} />
+                  <span>Finding inspector</span>
                 </div>
-                <span className="pill pill-ok small">Online</span>
+                <span className="mono small muted">{selectedDemo.cwe}</span>
               </div>
 
               {/* Demo Tabs */}
@@ -398,14 +394,16 @@ export default function Landing() {
                         : "sev-medium"
                     }`}
                   >
-                    {selectedDemo.severity.toUpperCase()}
+                    {selectedDemo.severity}
                   </span>
-                  <strong style={{ fontSize: 13 }}>{selectedDemo.title}</strong>
+                  <span style={{ fontSize: 13, fontWeight: 500 }}>{selectedDemo.title}</span>
                 </div>
-                <div style={{ display: "flex", gap: 6, fontSize: 11, color: "var(--muted)" }}>
-                  <span>{selectedDemo.file}:{selectedDemo.line}</span>
-                  <span>•</span>
-                  <span>Confidence: {selectedDemo.confidence}</span>
+                <div className="mono" style={{ display: "flex", gap: 8, fontSize: 12, color: "var(--muted)" }}>
+                  <span>
+                    {selectedDemo.file}:{selectedDemo.line}
+                  </span>
+                  <span>·</span>
+                  <span>{selectedDemo.confidence} confidence</span>
                 </div>
               </div>
 
@@ -424,28 +422,28 @@ export default function Landing() {
                 </div>
               </div>
 
-              {/* AI Remediation Panel */}
+              {/* Remediation Panels */}
               <div className="mockup-ai-box">
                 <div className="ai-panel">
                   <div className="ai-head">
                     <div className="ai-title">
-                      <Sparkles size={14} />
-                      <span>AI Root Cause & Exploit Analysis</span>
+                      <Terminal size={16} strokeWidth={1.5} />
+                      <span>Root cause analysis</span>
                     </div>
-                    <span className="ai-tag">Validated Context</span>
+                    <span className="ai-tag">AI note</span>
                   </div>
-                  <p style={{ margin: "8px 0 0", fontSize: 11, color: "var(--text)", lineHeight: 1.55 }}>
+                  <p style={{ margin: "8px 0 0", fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.55 }}>
                     {selectedDemo.explanation}
                   </p>
                 </div>
 
-                <div className="fix-panel" style={{ marginTop: 10 }}>
+                <div className="fix-panel" style={{ marginTop: 12 }}>
                   <div className="ai-head" style={{ marginBottom: 8 }}>
                     <div className="ai-title">
-                      <FileCode2 size={14} />
-                      <span>Suggested Fix Patch</span>
+                      <FileCode2 size={16} strokeWidth={1.5} />
+                      <span>Suggested patch</span>
                     </div>
-                    <span className="ai-tag">Human Review Required</span>
+                    <span className="ai-tag">Review required</span>
                   </div>
                   <div className="diff">
                     <div className="diff-file">--- a/{selectedDemo.file}</div>
@@ -476,27 +474,29 @@ export default function Landing() {
       <section className="landing-section" id="engines">
         <div className="landing-container">
           <div className="section-head text-center">
-            <div className="eyebrow">Multi-Engine Security Architecture</div>
-            <h2 className="section-title">Comprehensive Analysis Across Four Proven Engines</h2>
+            <div className="eyebrow">Multi-engine architecture</div>
+            <h2 className="section-title">Four deterministic analysis engines</h2>
             <p className="section-lead">
-              Sentinel AI orchestrates industry-standard static analysis tools and dependency audit feeds into a
-              unified, deduplicated finding stream.
+              Sentinel AI orchestrates static analysis tools and dependency audit feeds into one
+              deduplicated finding stream
             </p>
           </div>
 
           <div className="engines-grid">
             {SCANNER_ENGINES.map((engine) => (
-              <div key={engine.name} className="engine-card card">
-                <div className="engine-top">
-                  <div className="engine-icon-wrap">
-                    <ShieldAlert size={20} style={{ color: "var(--blue)" }} />
+              <div key={engine.name} className="engine-card">
+                <div>
+                  <div className="engine-top">
+                    <div className="engine-icon-wrap">
+                      <ShieldAlert size={16} strokeWidth={1.5} />
+                    </div>
+                    <span className="pill pill-idle">{engine.badge}</span>
                   </div>
-                  <span className="pill pill-idle">{engine.badge}</span>
-                </div>
-                <div style={{ marginTop: 14 }}>
-                  <div className="engine-category">{engine.category}</div>
-                  <h3 className="engine-name">{engine.name}</h3>
-                  <p className="engine-desc">{engine.description}</p>
+                  <div style={{ marginTop: 16 }}>
+                    <div className="engine-category">{engine.category}</div>
+                    <h3 className="engine-name">{engine.name}</h3>
+                    <p className="engine-desc">{engine.description}</p>
+                  </div>
                 </div>
                 <div className="engine-tags">
                   {engine.tags.map((tag) => (
@@ -515,11 +515,11 @@ export default function Landing() {
       <section className="landing-section bg-contrast" id="workflow">
         <div className="landing-container">
           <div className="section-head text-center">
-            <div className="eyebrow">Safe & Deterministic Pipeline</div>
-            <h2 className="section-title">How Sentinel AI Scans Your Repositories</h2>
+            <div className="eyebrow">Deterministic pipeline</div>
+            <h2 className="section-title">How Sentinel AI scans repositories</h2>
             <p className="section-lead">
-              From repository ingestion to AI-powered remediation, security is maintained with strict subprocess limits
-              and zero untrusted execution.
+              From archive ingestion to patch review, every step enforces subprocess limits with
+              zero untrusted code execution
             </p>
           </div>
 
@@ -527,10 +527,10 @@ export default function Landing() {
             {WORKFLOW_STEPS.map((step) => {
               const Icon = step.icon;
               return (
-                <div key={step.step} className="workflow-card card">
+                <div key={step.step} className="workflow-card">
                   <div className="workflow-num">{step.step}</div>
                   <div className="workflow-icon">
-                    <Icon size={22} style={{ color: "var(--blue)" }} />
+                    <Icon size={16} strokeWidth={1.5} />
                   </div>
                   <h3 className="workflow-title">{step.title}</h3>
                   <p className="workflow-desc">{step.description}</p>
@@ -545,77 +545,78 @@ export default function Landing() {
       <section className="landing-section" id="features">
         <div className="landing-container">
           <div className="section-head text-center">
-            <div className="eyebrow">Built for Developers & Security Teams</div>
-            <h2 className="section-title">Everything You Need for Code Assurance</h2>
+            <div className="eyebrow">Built for code review</div>
+            <h2 className="section-title">Signal over scanner noise</h2>
             <p className="section-lead">
-              Purpose-built capabilities designed to eliminate noise, explain vulnerability exploitability, and accelerate fix velocity.
+              Normalize findings across languages, verify exploitability in context, and export
+              clean remediation diffs
             </p>
           </div>
 
           <div className="features-grid">
-            <div className="feature-card card">
-              <div className="feature-icon i-blue">
-                <Lock size={20} />
+            <div className="feature-card">
+              <div className="feature-icon" style={{ background: "var(--panel2)", color: "var(--text-secondary)" }}>
+                <Lock size={16} strokeWidth={1.5} />
               </div>
-              <h3 className="feature-heading">Zero-Execution Sandbox</h3>
+              <h3 className="feature-heading">Zero-execution sandbox</h3>
               <p className="feature-body">
-                Uploaded archives and cloned repositories are parsed through static AST and manifest readers. No foreign
-                binaries or build scripts are ever executed.
+                Uploaded archives and cloned repositories are parsed through static AST and manifest
+                readers. No foreign binaries or build scripts are executed.
               </p>
             </div>
 
-            <div className="feature-card card">
-              <div className="feature-icon i-green">
-                <Sparkles size={20} />
+            <div className="feature-card">
+              <div className="feature-icon" style={{ background: "var(--panel2)", color: "var(--text-secondary)" }}>
+                <FileCode2 size={16} strokeWidth={1.5} />
               </div>
-              <h3 className="feature-heading">AI Explanations & Patch Diffs</h3>
+              <h3 className="feature-heading">Explanations and patch diffs</h3>
               <p className="feature-body">
-                Get clear, concise root-cause explanations and git-ready unified diffs. AI outputs are persisted
-                separately, labeled, and validated before human review.
+                Inspect concise root-cause explanations alongside git-ready unified diffs. AI outputs
+                are stored separately, labeled, and left for human review.
               </p>
             </div>
 
-            <div className="feature-card card">
-              <div className="feature-icon i-amber">
-                <GitBranch size={20} />
+            <div className="feature-card">
+              <div className="feature-icon" style={{ background: "var(--panel2)", color: "var(--text-secondary)" }}>
+                <GitBranch size={16} strokeWidth={1.5} />
               </div>
-              <h3 className="feature-heading">GitHub & ZIP Archive Ingestion</h3>
+              <h3 className="feature-heading">GitHub and ZIP ingestion</h3>
               <p className="feature-body">
-                Seamlessly scan public GitHub repositories by URL, target custom branches or subpaths, or upload direct
-                compressed repository ZIPs.
+                Scan public GitHub repositories by URL, target specific branches or subpaths, or
+                upload compressed repository archives directly.
               </p>
             </div>
 
-            <div className="feature-card card">
-              <div className="feature-icon i-blue">
-                <Download size={20} />
+            <div className="feature-card">
+              <div className="feature-icon" style={{ background: "var(--panel2)", color: "var(--text-secondary)" }}>
+                <Download size={16} strokeWidth={1.5} />
               </div>
-              <h3 className="feature-heading">Audit-Ready Reports</h3>
+              <h3 className="feature-heading">Audit-ready reports</h3>
               <p className="feature-body">
-                Download structured JSON outputs for automation and CI/CD pipelines, or generate clean Markdown
-                summaries for security auditors and client deliverables.
+                Download structured JSON outputs for CI/CD pipelines or generate clean Markdown
+                summaries for security reviews and compliance deliverables.
               </p>
             </div>
 
-            <div className="feature-card card">
-              <div className="feature-icon i-red">
-                <Layers size={20} />
+            <div className="feature-card">
+              <div className="feature-icon" style={{ background: "var(--panel2)", color: "var(--text-secondary)" }}>
+                <Layers size={16} strokeWidth={1.5} />
               </div>
-              <h3 className="feature-heading">Normalized Severity Scoring</h3>
+              <h3 className="feature-heading">Normalized severity scoring</h3>
               <p className="feature-body">
-                Normalized severity and confidence indicators unify disparate scanner outputs into a coherent risk
-                dashboard with interactive CWE filtering.
+                Unified severity and confidence indicators bring disparate scanner outputs into one
+                workspace with CWE and file-path filtering.
               </p>
             </div>
 
-            <div className="feature-card card">
-              <div className="feature-icon i-green">
-                <Zap size={20} />
+            <div className="feature-card">
+              <div className="feature-icon" style={{ background: "var(--panel2)", color: "var(--text-secondary)" }}>
+                <Terminal size={16} strokeWidth={1.5} />
               </div>
-              <h3 className="feature-heading">Subprocess & Concurrency Limits</h3>
+              <h3 className="feature-heading">Subprocess and concurrency caps</h3>
               <p className="feature-body">
-                Protected against denial-of-service through strict file count limits, extraction timeouts, and concurrent
-                scanner execution throttling.
+                Protected against resource exhaustion through strict file count limits, extraction
+                timeouts, and bounded concurrent scanner execution.
               </p>
             </div>
           </div>
@@ -625,34 +626,34 @@ export default function Landing() {
       {/* Security & Privacy Commitment */}
       <section className="landing-section bg-contrast" id="security">
         <div className="landing-container">
-          <div className="trust-banner card">
+          <div className="trust-banner">
             <div className="trust-banner-content">
               <div className="trust-badge">
-                <ShieldCheck size={28} style={{ color: "var(--green)" }} />
+                <ShieldCheck size={24} strokeWidth={1.5} style={{ color: "var(--green)" }} />
               </div>
               <div>
-                <h3 style={{ fontSize: 20, margin: "0 0 8px", fontWeight: 750 }}>
-                  Security & Privacy Engineered at Every Layer
+                <h3 style={{ fontSize: 18, margin: "0 0 8px", fontWeight: 500 }}>
+                  Isolation enforced at every layer
                 </h3>
-                <p style={{ margin: 0, color: "var(--muted)", fontSize: 13, lineHeight: 1.6, maxWidth: 750 }}>
-                  Sentinel AI treats every repository as untrusted. Files are extracted with strict path-traversal safeguards,
-                  scanners run in isolated processes with enforced timeouts, and AI requests contain only the localized
-                  vulnerability snippet. All findings reside in your private SQLite database.
+                <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: 14, lineHeight: 1.6, maxWidth: 720 }}>
+                  Sentinel AI treats every repository as untrusted. Archives are extracted with
+                  path-traversal guards, scanners run in bounded subprocesses with timeouts, and AI
+                  prompts receive only the localized vulnerability snippet.
                 </p>
               </div>
             </div>
             <div className="trust-stats">
               <div className="trust-stat-item">
                 <strong>0%</strong>
-                <span>Untrusted Code Executed</span>
+                <span>Untrusted code executed</span>
               </div>
               <div className="trust-stat-item">
                 <strong>4</strong>
-                <span>Concurrent SAST Engines</span>
+                <span>Concurrent SAST engines</span>
               </div>
               <div className="trust-stat-item">
                 <strong>100%</strong>
-                <span>Human Review Preserved</span>
+                <span>Human review preserved</span>
               </div>
             </div>
           </div>
@@ -663,10 +664,10 @@ export default function Landing() {
       <section className="landing-section" id="faq">
         <div className="landing-container">
           <div className="section-head text-center">
-            <div className="eyebrow">Frequently Asked Questions</div>
-            <h2 className="section-title">Clear Answers on Architecture & Security</h2>
+            <div className="eyebrow">Questions</div>
+            <h2 className="section-title">Architecture and security</h2>
             <p className="section-lead">
-              Have questions about how Sentinel AI works? Here is everything you need to know.
+              Common questions about how scans, isolation, and patch suggestions work
             </p>
           </div>
 
@@ -674,7 +675,7 @@ export default function Landing() {
             {FAQ_ITEMS.map((item, index) => {
               const isOpen = activeFaq === index;
               return (
-                <div key={index} className="faq-item card">
+                <div key={index} className="faq-item">
                   <button
                     type="button"
                     className="faq-question-btn"
@@ -683,8 +684,10 @@ export default function Landing() {
                   >
                     <span>{item.q}</span>
                     <ChevronDown
-                      size={18}
-                      className={`faq-chevron ${isOpen ? "rotate-180" : ""}`}
+                      size={16}
+                      strokeWidth={1.5}
+                      className="faq-chevron"
+                      style={{ transform: isOpen ? "rotate(180deg)" : "none" }}
                     />
                   </button>
                   {isOpen && (
@@ -702,30 +705,30 @@ export default function Landing() {
       {/* Final Call to Action */}
       <section className="landing-cta-section">
         <div className="landing-container">
-          <div className="cta-card card">
+          <div className="cta-card">
             <div className="cta-content">
-              <div className="brand-mark" style={{ width: 48, height: 48, margin: "0 auto 16px" }}>
-                <Shield size={26} color="white" />
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
+                <BrandLogoMark />
               </div>
-              <h2 className="cta-title">Ready to Fortify Your Codebase?</h2>
+              <h2 className="cta-title">Scan your repository</h2>
               <p className="cta-subtitle">
-                Start scanning Python and JavaScript repositories today. Uncover hidden vulnerabilities, verify exploit
-                risks, and review AI-generated patches in minutes.
+                Uncover vulnerabilities across Python and JavaScript codebases and review
+                git-ready patches in minutes
               </p>
               <div className="cta-buttons">
                 {user ? (
-                  <Link to="/overview" className="btn btn-primary" style={{ padding: "12px 24px", fontSize: 13 }}>
-                    <span>Launch Workspace</span>
-                    <ArrowRight size={16} />
+                  <Link to="/overview" className="btn btn-primary btn-lg">
+                    <span>Open workspace</span>
+                    <ArrowRight size={16} strokeWidth={1.5} />
                   </Link>
                 ) : (
                   <>
-                    <Link to="/register" className="btn btn-primary" style={{ padding: "12px 24px", fontSize: 13 }}>
-                      <span>Create Free Account</span>
-                      <ArrowRight size={16} />
+                    <Link to="/register" className="btn btn-primary btn-lg">
+                      <span>Create account</span>
+                      <ArrowRight size={16} strokeWidth={1.5} />
                     </Link>
-                    <Link to="/login" className="btn btn-ghost" style={{ padding: "12px 22px", fontSize: 13 }}>
-                      <span>Sign In</span>
+                    <Link to="/login" className="btn btn-ghost btn-lg">
+                      <span>Sign in</span>
                     </Link>
                   </>
                 )}
@@ -739,55 +742,42 @@ export default function Landing() {
       <footer className="landing-footer">
         <div className="landing-container landing-footer-content">
           <div className="landing-footer-brand">
-            <div className="brand">
-              <div className="brand-mark" style={{ width: 32, height: 32 }}>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 2.8 20 6v5.8c0 4.7-3.4 7.7-8 9.5-4.6-1.8-8-4.8-8-9.5V6l8-3.2Z" />
-                  <path d="m8.3 12 2.4 2.4 5-5.2" />
-                </svg>
-              </div>
-              <div className="brand-name" style={{ fontSize: 15 }}>
-                sentinel<span style={{ color: "var(--blue)" }}>.ai</span>
+            <div className="brand" style={{ padding: 0 }}>
+              <BrandLogoMark />
+              <div className="brand-name">
+                sentinel<span style={{ color: "var(--muted)" }}>.ai</span>
               </div>
             </div>
             <p className="footer-desc">
-              Automated multi-engine static analysis and AI-assisted vulnerability remediation platform.
+              Multi-engine static analysis and reviewable vulnerability remediation
             </p>
           </div>
 
           <div className="landing-footer-links">
             <div>
-              <div className="footer-col-title">PRODUCT</div>
+              <div className="footer-col-title">Product</div>
               <ul>
                 <li><a href="#features">Features</a></li>
                 <li><a href="#engines">Engines</a></li>
-                <li><a href="#workflow">Workflow</a></li>
-                <li><a href="#preview">Demo</a></li>
+                <li><a href="#workflow">How it works</a></li>
+                <li><a href="#preview">Inspector</a></li>
               </ul>
             </div>
             <div>
-              <div className="footer-col-title">WORKSPACE</div>
+              <div className="footer-col-title">Workspace</div>
               <ul>
-                <li><Link to="/login">Sign In</Link></li>
-                <li><Link to="/register">Create Account</Link></li>
+                <li><Link to="/login">Sign in</Link></li>
+                <li><Link to="/register">Create account</Link></li>
                 <li><Link to="/overview">Overview</Link></li>
-                <li><Link to="/new">New Scan</Link></li>
+                <li><Link to="/new">New scan</Link></li>
               </ul>
             </div>
             <div>
-              <div className="footer-col-title">DEVELOPERS</div>
+              <div className="footer-col-title">Developers</div>
               <ul>
                 <li>
                   <a href="https://github.com/Afiroj313501/sentinel-ai" target="_blank" rel="noreferrer">
-                    GitHub Repo
+                    GitHub repo
                   </a>
                 </li>
                 <li>
@@ -795,21 +785,27 @@ export default function Landing() {
                     Documentation
                   </a>
                 </li>
-                <li><a href="#security">Security Specs</a></li>
+                <li><a href="#security">Security specs</a></li>
               </ul>
             </div>
           </div>
         </div>
 
         <div className="landing-container landing-footer-bottom">
-          <p className="muted small">
-            © 2026 Sentinel AI. Open source under the MIT License.
+          <p className="muted small" style={{ margin: 0 }}>
+            © 2026 Sentinel AI · MIT License
           </p>
           <div style={{ display: "flex", gap: 16 }}>
-            <a href="https://github.com/Afiroj313501/sentinel-ai" target="_blank" rel="noreferrer" className="muted small">
+            <a
+              href="https://github.com/Afiroj313501/sentinel-ai"
+              target="_blank"
+              rel="noreferrer"
+              className="muted small"
+              style={{ textDecoration: "none" }}
+            >
               GitHub
             </a>
-            <a href="#security" className="muted small">
+            <a href="#security" className="muted small" style={{ textDecoration: "none" }}>
               Security
             </a>
           </div>
