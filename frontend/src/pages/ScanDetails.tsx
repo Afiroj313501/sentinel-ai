@@ -1,4 +1,4 @@
-﻿import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import QueryState from "../components/common/QueryState";
 import SeverityBadge from "../components/common/SeverityBadge";
@@ -17,7 +17,7 @@ export default function ScanDetails() {
   return (
     <div>
       <Link to="/history" className="back-link">
-        <ArrowLeft size={14} aria-hidden="true" />
+        <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
         All scans
       </Link>
 
@@ -30,7 +30,7 @@ export default function ScanDetails() {
             <div className="stack">
               <section className="welcome" style={{ marginBottom: 8 }}>
                 <div>
-                  <div className="eyebrow">SCAN DETAILS</div>
+                  <div className="eyebrow">Scan details</div>
                   <h1>{scan.metadata.archive_name}</h1>
                   <p>Scanned {formatDate(scan.created_at)}</p>
                 </div>
@@ -110,8 +110,8 @@ export default function ScanDetails() {
                           <td>
                             <StatusBadge status={run.status} />
                           </td>
-                          <td>{run.findings_count}</td>
-                          <td>{run.duration_seconds}s</td>
+                          <td className="mono">{run.findings_count}</td>
+                          <td className="mono">{run.duration_seconds}s</td>
                           <td className="muted">{run.message ?? ""}</td>
                         </tr>
                       ))}

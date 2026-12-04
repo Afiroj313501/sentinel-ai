@@ -73,7 +73,6 @@ export default function NewScan() {
     <div>
       <section className="welcome">
         <div>
-          <div className="eyebrow">NEW SCAN</div>
           <h1>Scan a repository</h1>
           <p>
             Upload a ZIP or scan a public GitHub repository. Files are analyzed on the server and
@@ -131,7 +130,7 @@ export default function NewScan() {
               )}
               <div>
                 <button type="submit" className="btn btn-primary" disabled={!file || scanning}>
-                  <Upload aria-hidden="true" />
+                  <Upload size={16} strokeWidth={1.5} aria-hidden="true" />
                   {scanning ? "Scanning..." : "Start scan"}
                 </button>
               </div>
@@ -143,7 +142,7 @@ export default function NewScan() {
                   Repository URL
                 </label>
                 <div className="input-wrap">
-                  <Link2 aria-hidden="true" />
+                  <Link2 size={16} strokeWidth={1.5} aria-hidden="true" />
                   <input
                     id="repo-url"
                     type="text"
@@ -182,7 +181,7 @@ export default function NewScan() {
               )}
               <div>
                 <button type="submit" className="btn btn-primary" disabled={!url.trim() || scanning}>
-                  <Link2 aria-hidden="true" />
+                  <Link2 size={16} strokeWidth={1.5} aria-hidden="true" />
                   {scanning ? "Scanning..." : "Scan repository"}
                 </button>
               </div>

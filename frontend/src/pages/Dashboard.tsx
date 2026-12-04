@@ -39,13 +39,12 @@ export default function Dashboard() {
     <div>
       <section className="welcome">
         <div>
-          <div className="eyebrow">SCAN HISTORY</div>
           <h1>Scan history</h1>
-          <p>Every scan stored by this backend, newest first.</p>
+          <p>Every scan stored by this backend, newest first</p>
         </div>
         <div className="welcome-actions">
           <Link to="/new" className="btn btn-primary">
-            <Plus aria-hidden="true" />
+            <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
             Run new scan
           </Link>
         </div>
@@ -116,7 +115,7 @@ export default function Dashboard() {
                               onClick={() => void handleDelete(scan, page.items.length)}
                               aria-label={`Delete scan of ${scan.archive_name}`}
                             >
-                              <Trash2 size={15} aria-hidden="true" />
+                              <Trash2 size={16} strokeWidth={1.5} aria-hidden="true" />
                             </button>
                           </td>
                         </tr>
