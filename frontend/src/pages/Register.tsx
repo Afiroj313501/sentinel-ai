@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Lock, Mail, UserPlus } from "lucide-react";
 import { useAuth } from "../context/useAuth";
+import BrandMark from "../components/common/BrandMark";
 
 export default function Register() {
   const { register } = useAuth();
@@ -47,25 +48,9 @@ export default function Register() {
     <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 20 }}>
       <div style={{ width: "100%", maxWidth: 400 }}>
         <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <div
-            className="brand-mark"
-            style={{ width: 44, height: 44, margin: "0 auto 12px auto" }}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="white"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 2.8 20 6v5.8c0 4.7-3.4 7.7-8 9.5-4.6-1.8-8-4.8-8-9.5V6l8-3.2Z" />
-              <path d="m8.3 12 2.4 2.4 5-5.2" />
-            </svg>
-          </div>
+          <BrandMark size={40} style={{ margin: "0 auto 12px auto" }} />
           <div className="brand-name" style={{ fontSize: 22 }}>
-            sentinel<span style={{ color: "var(--blue)" }}>.ai</span>
+            Sentinel<span style={{ color: "var(--muted)" }}>.ai</span>
           </div>
           <p className="muted small" style={{ marginTop: 4 }}>
             Create an account to start scanning repositories

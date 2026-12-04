@@ -1,13 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <defs>
-    <linearGradient id="sentinel-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#53a2ff" />
-      <stop offset="100%" stop-color="#3657d9" />
-    </linearGradient>
-  </defs>
-  <rect width="32" height="32" rx="7.5" fill="url(#sentinel-grad)" />
-  <g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M16 5.5 24 8.7v5.8c0 4.7-3.4 7.7-8 9.5-4.6-1.8-8-4.8-8-9.5V8.7l8-3.2Z" />
-    <path d="m12.3 14.7 2.4 2.4 5-5.2" />
+  <rect width="32" height="32" rx="8" fill="#0f766e" />
+  <g fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 5.5 24.5 10.25v9.5L16 24.5l-8.5-4.75v-9.5L16 5.5Z" />
+    <path d="M13 12.5 10.5 15 13 17.5" />
+    <path d="M19 12.5 21.5 15 19 17.5" />
+    <path d="M17 11.5 15 18.5" />
   </g>
 </svg>

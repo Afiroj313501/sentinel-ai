@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { History, LayoutDashboard, LogOut, Menu, Plus, Upload } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
 import BackendStatus from "./BackendStatus";
+import BrandMark from "./BrandMark";
 import ThemeToggle from "./ThemeToggle";
 
 function pageLabel(pathname: string): string {
@@ -29,23 +30,10 @@ export default function Layout() {
       <div className="layout">
         <aside className={`sidebar${menuOpen ? " open" : ""}`}>
           <Link to="/overview" className="brand">
-            <div className="brand-mark">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 2.8 20 6v5.8c0 4.7-3.4 7.7-8 9.5-4.6-1.8-8-4.8-8-9.5V6l8-3.2Z" />
-                <path d="m8.3 12 2.4 2.4 5-5.2" />
-              </svg>
-            </div>
+            <BrandMark />
             <div>
               <div className="brand-name">
-                sentinel<span style={{ color: "var(--muted)" }}>.ai</span>
+                Sentinel<span style={{ color: "var(--muted)" }}>.ai</span>
               </div>
               <div className="brand-sub">Code security</div>
             </div>

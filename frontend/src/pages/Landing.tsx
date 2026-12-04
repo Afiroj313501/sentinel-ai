@@ -14,6 +14,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { useAuth } from "../context/useAuth";
+import BrandMark from "../components/common/BrandMark";
 import ThemeToggle from "../components/common/ThemeToggle";
 
 interface DemoFinding {
@@ -238,25 +239,6 @@ const FAQ_ITEMS = [
   },
 ];
 
-function BrandLogoMark() {
-  return (
-    <div className="brand-mark">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M12 2.8 20 6v5.8c0 4.7-3.4 7.7-8 9.5-4.6-1.8-8-4.8-8-9.5V6l8-3.2Z" />
-        <path d="m8.3 12 2.4 2.4 5-5.2" />
-      </svg>
-    </div>
-  );
-}
-
 export default function Landing() {
   const { user, logout } = useAuth();
   const [selectedDemo, setSelectedDemo] = useState<DemoFinding>(DEMO_FINDINGS[0]);
@@ -276,10 +258,10 @@ export default function Landing() {
       <header className="landing-nav-bar">
         <div className="landing-container landing-nav-content">
           <Link to="/" className="brand" style={{ padding: 0 }}>
-            <BrandLogoMark />
+            <BrandMark />
             <div>
               <div className="brand-name">
-                sentinel<span style={{ color: "var(--muted)" }}>.ai</span>
+                Sentinel<span style={{ color: "var(--muted)" }}>.ai</span>
               </div>
             </div>
           </Link>
@@ -671,9 +653,9 @@ export default function Landing() {
         <div className="landing-container landing-footer-content">
           <div className="landing-footer-brand">
             <div className="brand" style={{ padding: 0 }}>
-              <BrandLogoMark />
+              <BrandMark />
               <div className="brand-name">
-                sentinel<span style={{ color: "var(--muted)" }}>.ai</span>
+                Sentinel<span style={{ color: "var(--muted)" }}>.ai</span>
               </div>
             </div>
             <p className="footer-desc">
